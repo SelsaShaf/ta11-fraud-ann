@@ -15,7 +15,7 @@
 <h1>Cek Keamanan Transaksi Kartu Kredit</h1>
 <p>Penipuan kartu kredit adalah pemakaian kartu atau datanya tanpa izin pemilik. CekKartu memakai jaringan saraf tiruan (ANN) untuk memperkirakan peluang sebuah transaksi merupakan penipuan.</p>
 <a class="btn" href="#cek">Coba cek transaksi</a></div>
-<figure class="gambar"><img src="/static/img/atm.jpg" alt="Ilustrasi penipuan di mesin ATM"><figcaption>gambar di public/static/img/atm.jpg</figcaption></figure></section>
+<figure class="gambar"><img src="/static/img/atm.png" alt="Ilustrasi penipuan di mesin ATM"><figcaption>Letakkan gambar di public/static/img/atm.png</figcaption></figure></section>
 
 <section class="angka" id="angka">
 <div class="bulat ungu"><b id="nTotal">-</b><span>transaksi setelah duplikat dihapus</span></div>
@@ -26,8 +26,8 @@
 <section id="cek"><h2>Cek transaksi</h2>
 <p>Ambil contoh asli dari data uji (tidak dipakai saat melatih model), atau unggah file CSV Anda sendiri.</p>
 <div class="pilihan">
-<article class="kotak teal"><img src="/static/img/kartu-aman.jpg" alt=""><h3>Contoh transaksi normal</h3><p>Transaksi yang dilakukan pemilik kartu.</p><button data-jenis="normal">Cek contoh normal</button></article>
-<article class="kotak coral"><img src="/static/img/kartu-curiga.jpg" alt=""><h3>Contoh transaksi penipuan</h3><p>Transaksi yang tercatat sebagai penipuan.</p><button data-jenis="penipuan">Cek contoh penipuan</button></article>
+<article class="kotak teal"><img src="/static/img/kartu-aman.png" alt=""><h3>Contoh transaksi normal</h3><p>Transaksi yang dilakukan pemilik kartu.</p><button data-jenis="normal">Cek contoh normal</button></article>
+<article class="kotak coral"><img src="/static/img/kartu-curiga.png" alt=""><h3>Contoh transaksi penipuan</h3><p>Transaksi yang tercatat sebagai penipuan.</p><button data-jenis="penipuan">Cek contoh penipuan</button></article>
 <article class="kotak ungu"><h3>Unggah CSV</h3><p>Kolom: Time, V1 sampai V28, Amount. Maksimal 200 baris. <a href="/static/contoh.csv" download>Unduh contoh CSV</a></p><label class="btn">Pilih file<input type="file" id="file" accept=".csv" hidden></label></article></div>
 <div id="keluaran" aria-live="polite"><p class="kosong">Hasil pengecekan akan muncul di sini.</p></div></section>
 
