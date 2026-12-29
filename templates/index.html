@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CekKartu: deteksi penipuan kartu kredit</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/form.css">
+</head>
+<body>
+<header><a class="logo" href="#">CekKartu</a>
+<nav><a href="#cek">Cek transaksi</a><a href="#manual">Input manual</a><a href="#hasil">Hasil model</a><a href="#cara">Cara kerja</a><a href="#aman">Tips aman</a></nav></header>
+
+<section class="hero"><div>
+<h1>Cek Keamanan Transaksi Kartu Kredit</h1>
+<p>Penipuan kartu kredit adalah pemakaian kartu atau datanya tanpa izin pemilik. CekKartu memakai jaringan saraf tiruan (ANN) untuk memperkirakan peluang sebuah transaksi merupakan penipuan.</p>
+<a class="btn" href="#cek">Coba cek transaksi</a></div>
+<figure class="gambar"><img src="/static/img/atm.jpg" alt="Ilustrasi penipuan di mesin ATM"><figcaption>gambar di public/static/img/atm.jpg</figcaption></figure></section>
+
+<section class="angka" id="angka">
+<div class="bulat ungu"><b id="nTotal">-</b><span>transaksi setelah duplikat dihapus</span></div>
+<div class="bulat coral"><b id="nFraud">-</b><span>di antaranya penipuan</span></div>
+<div class="bulat teal"><b id="nRecall">-</b><span>penipuan di data uji terdeteksi</span></div>
+<div class="bulat kuning"><b id="nPrec">-</b><span>peringatan yang ternyata benar</span></div></section>
+
+<section id="cek"><h2>Cek transaksi</h2>
+<p>Ambil contoh asli dari data uji (tidak dipakai saat melatih model), atau unggah file CSV Anda sendiri.</p>
+<div class="pilihan">
+<article class="kotak teal"><img src="/static/img/kartu-aman.jpg" alt=""><h3>Contoh transaksi normal</h3><p>Transaksi yang dilakukan pemilik kartu.</p><button data-jenis="normal">Cek contoh normal</button></article>
+<article class="kotak coral"><img src="/static/img/kartu-curiga.jpg" alt=""><h3>Contoh transaksi penipuan</h3><p>Transaksi yang tercatat sebagai penipuan.</p><button data-jenis="penipuan">Cek contoh penipuan</button></article>
+<article class="kotak ungu"><h3>Unggah CSV</h3><p>Kolom: Time, V1 sampai V28, Amount. Maksimal 200 baris. <a href="/static/contoh.csv" download>Unduh contoh CSV</a></p><label class="btn">Pilih file<input type="file" id="file" accept=".csv" hidden></label></article></div>
+<div id="keluaran" aria-live="polite"><p class="kosong">Hasil pengecekan akan muncul di sini.</p></div></section>
+
+<section id="manual"><h2>Input manual</h2>
+<p>Isi nilai dan waktu transaksi. Fitur V1 sampai V28 adalah data tersamar, jadi isi otomatis dari contoh lalu ubah bila perlu.</p>
+<form id="formManual" class="panel">
+<div class="tombol"><button type="button" data-isi="normal">Isi contoh normal</button><button type="button" data-isi="penipuan">Isi contoh penipuan</button></div>
+<div class="dua">
+<label>Nilai transaksi (€)<input type="number" name="Amount" min="0" step="any" required></label>
+<label>Waktu (detik sejak awal pencatatan)<input type="number" name="Time" min="0" step="any" required></label></div>
+<details><summary>Fitur lanjutan V1 sampai V28</summary><div id="fiturV" class="fitur"></div></details>
+<button type="submit">Cek transaksi</button></form>
+<div id="hasilForm" aria-live="polite"></div></section>
+
+<section id="hasil"><h2>Seberapa baik modelnya?</h2>
+<p>Angka berikut berasal dari data uji yang belum pernah dilihat model.</p>
+<div class="dua"><div class="panel"><h3>Loss selama training</h3><p>Loss adalah besarnya kesalahan model. Makin kecil makin baik.</p><svg id="gLoss" viewBox="0 0 400 200"></svg></div>
+<div class="panel"><h3>Akurasi selama training</h3><p>Akurasi adalah porsi tebakan yang benar.</p><svg id="gAcc" viewBox="0 0 400 200"></svg></div></div>
+<p class="legenda"><i class="t"></i>Data latih <i class="v"></i>Data validasi</p>
+<div class="panel"><h3>Confusion matrix</h3><p>Tabel yang membandingkan kondisi sebenarnya dengan tebakan model.</p><div id="cm" class="cm"></div></div>
+<div id="istilah" class="istilah"></div></section>
+
+<section id="cara"><h2>Cara kerja model</h2>
+<ol class="alur"><li><b>Input, 30 angka</b>Waktu, nilai transaksi, dan 28 fitur tersamar (V1 sampai V28).</li>
+<li><b>Scaling</b>Semua angka disamakan skalanya: (nilai - rata-rata) / simpangan baku.</li>
+<li><b>Hidden layer</b>16 lalu 8 neuron dengan ReLU, yaitu nilai negatif dijadikan 0.</li>
+<li><b>Output</b>Fungsi sigmoid menghasilkan skor 0 sampai 1.</li>
+<li><b>Keputusan</b>Skor di atas ambang ditandai sebagai penipuan.</li></ol>
+<p>Rumus tiap neuron: <code>keluaran = f(w1·x1 + ... + wn·xn + bias)</code>. Bobot (w) dan bias dipelajari dari data melalui backpropagation.</p></section>
+
+<section id="aman"><h2>Tips aman di ATM dan saat belanja</h2>
+<div class="pilihan">
+<article class="kotak kuning"><h3>Periksa mesin ATM</h3><p>Skimming adalah pencurian data kartu dengan alat tempelan. Batalkan jika slot kartu longgar atau tampak janggal, dan tutupi tombol saat mengetik PIN.</p></article>
+<article class="kotak coral"><h3>Jaga PIN dan OTP</h3><p>Petugas bank tidak meminta PIN, CVV, atau kode OTP. Tolak bantuan orang asing di sekitar ATM.</p></article>
+<article class="kotak teal"><h3>Segera bertindak</h3><p>Aktifkan notifikasi transaksi. Jika ada transaksi asing, blokir kartu dan hubungi bank lewat nomor di belakang kartu.</p></article></div></section>
+
+<footer><p>Model ini untuk tugas pembelajaran. Skor bukan bukti pasti penipuan.</p>
+<p>TA-11 Pembelajaran Mesin, Selsa Shafana Alfiyani (301240041), Universitas Bale Bandung.</p>
+<p>Data: Credit Card Fraud Detection, Kaggle (ULB Machine Learning Group).</p></footer>
+<script src="/static/js/script.js"></script>
+<script src="/static/js/form.js"></script>
+</body></html>
