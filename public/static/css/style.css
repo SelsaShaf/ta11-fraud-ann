@@ -57,3 +57,18 @@ button.aktif{box-shadow:0 0 0 4px #fff,0 0 0 7px var(--tinta)}
 
 @media(max-width:760px){.hero,.istilah{grid-template-columns:1fr}header{position:static}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* form input manual */
+#formManual label { display: block; font-weight: 700; margin-top: 1rem; }
+#formManual input {
+  display: block; width: 100%; margin-top: .3rem; padding: .7rem 1rem;
+  border: 2px solid #dcd8fa; border-radius: 12px; font: inherit; color: var(--tinta);
+}
+.tombol { display: flex; flex-wrap: wrap; gap: .8rem; }
+.tombol button { margin-top: 0; }
+button[data-isi="normal"] { background: var(--teal); }
+button[data-isi="penipuan"] { background: var(--coral); }
+details { margin-top: 1.2rem; }
+summary { cursor: pointer; font-weight: 700; }
+.fitur { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 .8rem; }
