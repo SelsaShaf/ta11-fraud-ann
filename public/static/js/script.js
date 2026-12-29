@@ -3,10 +3,16 @@ const persen = (x, d = 1) => (x * 100).toLocaleString("id-ID", { maximumFraction
 const angka = x => x.toLocaleString("id-ID", { maximumFractionDigits: 2 });
 const keluaran = $("#keluaran");
 
+// status berdasarkan skor model
+const statusSkor = (p, batas) =>
+  p >= batas ? ["bahaya", "Terindikasi penipuan"]
+  : p >= 0.5 ? ["waspada", "Mencurigakan, perlu diperiksa"]
+  : ["", "Terlihat normal"];
+
 // sembunyikan gambar yang belum ada
 document.querySelectorAll("img").forEach(g => {
-  const cek = () => g.remove();
-  g.complete && !g.naturalWidth ? cek() : g.addEventListener("error", cek);
+  const hapus = () => g.remove();
+  g.complete && !g.naturalWidth ? hapus() : g.addEventListener("error", hapus);
 });
 
 async function ambil(url, opsi) {
@@ -19,22 +25,29 @@ const kirim = baris => ambil("/api/prediksi", {
   method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ baris }) });
 const galat = e => keluaran.innerHTML = `<p class="kosong">${e.message}</p>`;
 
-document.querySelectorAll("[data-jenis]").forEach(b => b.onclick = async () => {
+// tombol contoh
+const tombolContoh = document.querySelectorAll("[data-jenis]");
+tombolContoh.forEach(b => b.onclick = async () => {
+  const jenis = b.dataset.jenis;
+  tombolContoh.forEach(t => t.classList.toggle("aktif", t === b));
   b.disabled = true;
   try {
-    const t = await ambil("/api/contoh?jenis=" + b.dataset.jenis);
+    const t = await ambil("/api/contoh?jenis=" + jenis);
     const h = await kirim([t]);
-    const p = h.peluang[0], bahaya = p >= h.threshold, asli = t.Class === 1;
-    keluaran.innerHTML = `<div class="hasil ${bahaya ? "bahaya" : ""}">
-      <h3>${bahaya ? "Terindikasi penipuan" : "Terlihat normal"}</h3>
+    const p = h.peluang[0], terdeteksi = p >= h.threshold, asli = t.Class === 1;
+    const [kelas, judul] = statusSkor(p, h.threshold);
+    keluaran.innerHTML = `<div class="hasil dari-${jenis} ${kelas}">
+      <span class="label">Contoh ${jenis}</span>
+      <h3>${judul}</h3>
       <p>Skor penipuan <b>${persen(p, 2)}</b>, ambang keputusan ${persen(h.threshold)}.</p>
       <div class="meter"><span style="width:${p * 100}%"></span><i style="left:${h.threshold * 100}%"></i></div>
       <p>Nilai transaksi: €${angka(t.Amount)}. Waktu: ${angka(t.Time / 3600)} jam sejak awal pencatatan.</p>
-      <p>Data sebenarnya: <b>${asli ? "penipuan" : "normal"}</b>. Tebakan model ${asli === bahaya ? "benar" : "keliru"}.</p></div>`;
+      <p>Data sebenarnya: <b>${asli ? "penipuan" : "normal"}</b>. Tebakan model ${asli === terdeteksi ? "benar" : "keliru"}.</p></div>`;
   } catch (e) { galat(e); }
   b.disabled = false;
 });
 
+// unggah CSV
 $("#file").onchange = async e => {
   const f = e.target.files[0];
   if (!f) return;
@@ -46,12 +59,13 @@ $("#file").onchange = async e => {
     keluaran.innerHTML = `<div class="hasil ${n ? "bahaya" : ""}"><h3>${n} dari ${baris.length} transaksi terindikasi penipuan</h3>
       ${isi.length > 200 ? "<p>Hanya 200 baris pertama yang diperiksa.</p>" : ""}
       <div class="gulir"><table><tr><th>Baris</th><th>Nilai (€)</th><th>Skor</th><th>Hasil</th></tr>
-      ${h.peluang.map((p, i) => `<tr><td>${i + 1}</td><td>${angka(+baris[i].Amount)}</td><td>${persen(p, 2)}</td><td>${p >= h.threshold ? "Penipuan" : "Normal"}</td></tr>`).join("")}
+      ${h.peluang.map((p, i) => `<tr><td>${i + 1}</td><td>${angka(+baris[i].Amount)}</td><td>${persen(p, 2)}</td><td>${statusSkor(p, h.threshold)[1]}</td></tr>`).join("")}
       </table></div></div>`;
   } catch (err) { galat(err); }
   e.target.value = "";
 };
 
+// grafik training
 function grafik(el, a, b) {
   const min = Math.min(...a, ...b), max = Math.max(...a, ...b);
   const garis = (d, warna) => `<polyline fill="none" stroke="${warna}" stroke-width="2.5" points="${d.map((v, i) =>
